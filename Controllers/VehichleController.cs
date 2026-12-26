@@ -33,8 +33,7 @@ namespace CarTracker.Controllers
 		public IActionResult Post(Vehicle vehicle)
 		{
 
-			if (!_context.Vehicles.Any(v => v.Id == vehicle.Id))
-				return BadRequest("There is no car with this ID");
+			
 
 
 			_context.Vehicles.Add(vehicle);
