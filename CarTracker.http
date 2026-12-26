@@ -1,0 +1,18 @@
+@CarTracker_HostAddress = http://localhost:5200
+
+GET {{CarTracker_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###
+
+POST {{CarTracker_HostAddress}}/vehichle
+Content-Type: application/json
+
+{
+  
+  "Brand":"BMWtest",
+  "Model":"Petica",
+  "Year":2006
+}
+
+###
