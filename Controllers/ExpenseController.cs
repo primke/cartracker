@@ -1,7 +1,10 @@
 ﻿using CarTracker.Data;
 using CarTracker.Models;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.OpenApi.Any;
+using System.Security.Claims;
 using static Microsoft.EntityFrameworkCore.DbLoggerCategory;
 
 namespace CarTracker.Controllers
@@ -16,14 +19,17 @@ namespace CarTracker.Controllers
 		{
 			_context = context;
 		}
-
+		private int GetCurrentUserId()
+		{
+			return int.Parse(User.FindFirst(ClaimTypes.NameIdentifier)!.Value);
+		}
 
 
 
 		[HttpGet("by-brand/{carBrand}")]
 		public ActionResult Get(string carBrand)
 		{
-
+			
 			var brandTest = _context.Expenses.Where(e=> e.Vehicle.Brand==carBrand).Include(e => e.Vehicle).ToList();
 			return Ok(brandTest);
 
@@ -33,11 +39,14 @@ namespace CarTracker.Controllers
 		}
 
 
-
+		[Authorize]
 		[HttpGet]
 		public IActionResult GetAll()
 		{
-			var Expense = _context.Expenses.Include(e => e.Vehicle).ToList();
+
+			var userId= GetCurrentUserId();
+
+			var Expense = _context.Expenses.Where(e=>e.Vehicle.UserId==userId).Include(e => e.Vehicle).ToList();
 			return Ok(Expense);
 
 		}
@@ -55,10 +64,14 @@ namespace CarTracker.Controllers
 
 
 
-
+		[Authorize]
 		[HttpPost]
 		public IActionResult Post(Expense expense)
 		{
+			var userId = GetCurrentUserId();
+
+			if (!_context.Vehicles.Any(v=>v.Id==expense.VehicleId&&v.UserId==userId))
+				return BadRequest("NEMAS TEGA JOZA!");
 
 			_context.Expenses.Add(expense);
 			_context.SaveChanges();
