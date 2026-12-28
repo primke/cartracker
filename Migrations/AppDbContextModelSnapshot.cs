@@ -27,10 +27,12 @@ namespace CarTracker.Migrations
 
                     b.Property<string>("Description")
                         .IsRequired()
+                        .HasMaxLength(1000)
                         .HasColumnType("TEXT");
 
                     b.Property<string>("NameOfExpense")
                         .IsRequired()
+                        .HasMaxLength(100)
                         .HasColumnType("TEXT");
 
                     b.Property<int>("VehicleId")
@@ -43,6 +45,25 @@ namespace CarTracker.Migrations
                     b.ToTable("Expenses");
                 });
 
+            modelBuilder.Entity("CarTracker.Models.User", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("PasswordHash")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Username")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("Users");
+                });
+
             modelBuilder.Entity("CarTracker.Models.Vehicle", b =>
                 {
                     b.Property<int>("Id")
@@ -51,16 +72,23 @@ namespace CarTracker.Migrations
 
                     b.Property<string>("Brand")
                         .IsRequired()
+                        .HasMaxLength(50)
                         .HasColumnType("TEXT");
 
                     b.Property<string>("Model")
                         .IsRequired()
+                        .HasMaxLength(50)
                         .HasColumnType("TEXT");
+
+                    b.Property<int?>("UserId")
+                        .HasColumnType("INTEGER");
 
                     b.Property<int>("Year")
                         .HasColumnType("INTEGER");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("UserId");
 
                     b.ToTable("Vehicles");
                 });
@@ -74,6 +102,18 @@ namespace CarTracker.Migrations
                         .IsRequired();
 
                     b.Navigation("Vehicle");
+                });
+
+            modelBuilder.Entity("CarTracker.Models.Vehicle", b =>
+                {
+                    b.HasOne("CarTracker.Models.User", null)
+                        .WithMany("Vehicles")
+                        .HasForeignKey("UserId");
+                });
+
+            modelBuilder.Entity("CarTracker.Models.User", b =>
+                {
+                    b.Navigation("Vehicles");
                 });
 
             modelBuilder.Entity("CarTracker.Models.Vehicle", b =>

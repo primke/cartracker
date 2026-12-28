@@ -11,7 +11,9 @@ namespace CarTracker.Models
 		[Range(1900, 2100)]
 		public int Year { get; set; }
 
-		// 1 : N – eno vozilo ima več stroškov
+		public int UserId { get; set; }
+		public User? User { get; set; }
+
 		public List<Expense> Expenses { get; set; } = new();
 	}
 }

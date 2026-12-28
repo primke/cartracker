@@ -1,4 +1,5 @@
 using CarTracker.Data;
+using CarTracker.Services;
 using Microsoft.EntityFrameworkCore;
 using System.Text.Json.Serialization;
 
@@ -14,7 +15,7 @@ builder.Services.AddControllers()
 	});
 builder.Services.AddEndpointsApiExplorer(); // omogoèi Swashbucklu, da najde vse endpointe
 builder.Services.AddSwaggerGen();           // generira /swagger/v1/swagger.json
-
+builder.Services.AddScoped<JwtService>();
 var app = builder.Build();
 
 if (app.Environment.IsDevelopment())
