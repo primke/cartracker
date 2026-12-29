@@ -25,15 +25,19 @@ namespace CarTracker.Controllers
 		}
 
 
-
+		[Authorize]
 		[HttpGet("by-brand/{carBrand}")]
 		public ActionResult Get(string carBrand)
 		{
-			
+			// CHANGEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEE NE DELA
+			// CHANGEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEE NE DELA
+			// CHANGEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEE NE DELA
+			// CHANGEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEE NE DELA
+			// CHANGEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEE NE DELA
 			var brandTest = _context.Expenses.Where(e=> e.Vehicle.Brand==carBrand).Include(e => e.Vehicle).ToList();
 			return Ok(brandTest);
 
-
+			//!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
 
 
 		}
@@ -71,18 +75,25 @@ namespace CarTracker.Controllers
 			var userId = GetCurrentUserId();
 
 			if (!_context.Vehicles.Any(v=>v.Id==expense.VehicleId&&v.UserId==userId))
-				return BadRequest("NEMAS TEGA JOZA!");
+				return BadRequest("Nimas tega avta!");
 
 			_context.Expenses.Add(expense);
 			_context.SaveChanges();
 			return NoContent();
 
 		}
-
+		[Authorize]
 		[HttpPut("{id}")]
 		public IActionResult Put(int id, Expense newExpense)
 		{
-			var trenutni = _context.Expenses.FirstOrDefault(e=>e.Id==id);
+
+			var user = GetCurrentUserId();
+
+			var trenutni = _context.Expenses.FirstOrDefault(e => e.Id == id && e.Vehicle.UserId == user);
+
+			if (!_context.Vehicles.Any(v=>v.Id==newExpense.VehicleId&&v.UserId==user))
+				return BadRequest("Nimas tega vozila kolega!");
+
 			if (trenutni == null) return NotFound();
 
 			if (!_context.Vehicles.Any(v => v.Id == newExpense.VehicleId))
