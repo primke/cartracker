@@ -29,15 +29,13 @@ namespace CarTracker.Controllers
 		[HttpGet("by-brand/{carBrand}")]
 		public ActionResult Get(string carBrand)
 		{
-			// CHANGEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEE NE DELA
-			// CHANGEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEE NE DELA
-			// CHANGEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEE NE DELA
-			// CHANGEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEE NE DELA
-			// CHANGEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEE NE DELA
-			var brandTest = _context.Expenses.Where(e=> e.Vehicle.Brand==carBrand).Include(e => e.Vehicle).ToList();
+
+			var userId = GetCurrentUserId();
+
+			var brandTest = _context.Expenses.Where(e=> e.Vehicle.Brand==carBrand&&e.Vehicle.UserId==userId).Include(e => e.Vehicle).ToList();
 			return Ok(brandTest);
 
-			//!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+			
 
 
 		}
@@ -55,11 +53,12 @@ namespace CarTracker.Controllers
 
 		}
 
+		[Authorize]
 		[HttpGet("{id}")]
 		public IActionResult Get(int id)
 		{
-
-			var expense=_context.Expenses.FirstOrDefault(x => x.Id == id);
+			var userId = GetCurrentUserId();
+			var expense=_context.Expenses.FirstOrDefault(e => e.Id == id&& e.Vehicle.UserId == userId);
 			
 			return Ok(expense);
 
@@ -109,12 +108,14 @@ namespace CarTracker.Controllers
 
 		}
 
-
+		[Authorize]
 		[HttpDelete("{id}")]
 		public IActionResult Delete(int id)
 		{
+			var user = GetCurrentUserId();
+		
 
-			var izbrisan= _context.Expenses.FirstOrDefault(e=>e.Id==id);
+			var izbrisan= _context.Expenses.FirstOrDefault(e=>e.Id==id&&e.Vehicle.UserId==user);
 			_context.Expenses.Remove(izbrisan);
 			_context.SaveChanges();
 			return NoContent();
